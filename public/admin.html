@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NurseCare - Jefe de Piso</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body::-webkit-scrollbar { display: none; }
+        .mobile-shadow { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans flex justify-center text-slate-800 antialiased">
+
+    <div class="w-full max-w-md bg-[#F8FAFC] min-h-screen relative pb-28 flex flex-col shadow-2xl">
+
+        <div class="bg-gradient-to-b from-[#0F172A] to-[#1E293B] text-white pt-6 pb-7 px-5 rounded-b-[32px] shadow-md shrink-0">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-lg border border-slate-700 shadow-inner">
+                        📋
+                    </div>
+                    <div>
+                        <h1 class="text-xs font-bold uppercase tracking-wider text-blue-400">Centro de Control</h1>
+                        <p class="text-[11px] text-slate-400">Jefe de Piso / Administrador</p>
+                    </div>
+                </div>
+                <button onclick="cerrarSesion()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all">
+                    Salir
+                </button>
+            </div>
+            
+            <div class="flex justify-between items-center bg-black/20 px-3 py-2 rounded-xl text-[10px] font-mono text-slate-400">
+                <span>📅 Distribución de Carga</span>
+                <span class="text-emerald-400 font-bold">CONECTADO</span>
+            </div>
+        </div>
+
+        <main class="px-4 -mt-4 space-y-5 flex-1 overflow-y-auto">
+
+            <div class="grid grid-cols-2 gap-3.5">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-100/80 mobile-shadow">
+                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Personal Total</p>
+                    <p class="text-2xl font-black text-slate-800 mt-0.5" id="lblPersonal">0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-100/80 mobile-shadow">
+                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Tareas Activas</p>
+                    <p class="text-2xl font-black text-amber-500 mt-0.5" id="lblTareasActivas">0</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-100/80 mobile-shadow">
+                <details class="group" id="detailsAsignacion">
+                    <summary class="list-none flex justify-between items-center font-bold text-[11px] text-blue-600 uppercase tracking-wider cursor-pointer select-none">
+                        <span>⚡ Nueva Asignación de Turno</span>
+                        <span class="transition-transform duration-200 group-open:rotate-180 text-slate-400 text-xs">▼</span>
+                    </summary>
+                    
+                    <form id="adminTaskForm" class="mt-4 pt-4 border-t border-slate-100/80 space-y-3.5">
+                        <div>
+                            <label class="text-[9px] font-bold text-slate-400 uppercase">Personal:</label>
+                            <select id="selectUsuario" required class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 bg-white focus:outline-none focus:border-blue-500"></select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold text-slate-400 uppercase">Actividad o Mando:</label>
+                            <input type="text" id="adminTitulo" placeholder="Ej. Canalización sala de urgencias" required class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold text-slate-400 uppercase">Notas Especiales:</label>
+                            <textarea id="adminDescripcion" placeholder="Instrucciones específicas..." class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs h-14 resize-none focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="date" id="adminFecha" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none">
+                            <input type="time" id="adminHora" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs uppercase shadow-sm active:bg-blue-700 transition-all cursor-pointer">
+                            Inyectar a Agenda
+                        </button>
+                    </form>
+                </details>
+            </div>
+
+            <div class="space-y-2.5">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1">Balanceo y Monitoreo del Personal</p>
+                <div id="listaPersonalCarga" class="space-y-2.5">
+                    </div>
+            </div>
+
+            <div id="panelAjustesAdmin" class="hidden bg-white p-4 rounded-2xl border border-slate-100 mobile-shadow space-y-2">
+                <h3 class="text-xs font-black text-slate-700 uppercase tracking-wide">⚙️ Consola Admin</h3>
+                <p class="text-[11px] text-slate-500">Gestión global de turnos de enfermería vinculados con MySQL Workbench.</p>
+            </div>
+        </main>
+
+        <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 shadow-[0_-8px_30px_rgba(0,0,0,0.04)] py-3 z-50 shrink-0">
+            <div class="grid grid-cols-4 text-center items-center">
+                <a href="agenda.html" class="text-slate-400 hover:text-blue-600 flex flex-col items-center gap-0.5 no-underline">
+                    <span class="text-xl">🏠</span>
+                    <span class="text-[10px] font-bold tracking-tight">Inicio</span>
+                </a>
+                <a href="admin.html" class="text-blue-600 flex flex-col items-center gap-0.5 no-underline">
+                    <span class="text-xl">📅</span>
+                    <span class="text-[10px] font-black tracking-tight">Admin</span>
+                </a>
+                <button onclick="alert('Módulo de auditoría de personal en desarrollo.')" class="text-slate-400 hover:text-blue-600 flex flex-col items-center gap-0.5 cursor-pointer focus:outline-none">
+                    <span class="text-xl">👥</span>
+                    <span class="text-[10px] font-bold tracking-tight">Personal</span>
+                </button>
+                <button onclick="document.getElementById('panelAjustesAdmin').classList.toggle('hidden'); window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});" class="text-slate-400 hover:text-blue-600 flex flex-col items-center gap-0.5 cursor-pointer focus:outline-none">
+                    <span class="text-xl">⚙️</span>
+                    <span class="text-[10px] font-bold tracking-tight">Ajustes</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('usuario_id')) { window.location.href = 'index.html'; }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('adminFecha').value = new Date().toISOString().substring(0, 10);
+            cargarMétricasGenerales();
+            cargarSelectPersonal();
+            cargarMóduloBalanceo();
+        });
+
+        async function cargarMétricasGenerales() {
+            const resUsers = await fetch('/api/usuarios/lista');
+            const usuarios = await resUsers.json();
+            document.getElementById('lblPersonal').innerText = usuarios.length;
+
+            let totalPendientes = 0;
+            for (let u of usuarios) {
+                const resReporte = await fetch(`/api/reporte/${u.id}`);
+                const rep = await resReporte.json();
+                totalPendientes += (rep.pendientes || 0);
+            }
+            document.getElementById('lblTareasActivas').innerText = totalPendientes;
+        }
+
+        async function cargarSelectPersonal() {
+            const res = await fetch('/api/usuarios/lista');
+            const usuarios = await res.json();
+            const select = document.getElementById('selectUsuario');
+            select.innerHTML = '';
+            usuarios.forEach(u => {
+                select.innerHTML += `<option value="${u.id}">${u.nombre_completo} (${u.turno})</option>`;
+            });
+        }
+
+        async function cargarMóduloBalanceo() {
+            const resUsers = await fetch('/api/usuarios/lista');
+            const usuarios = await resUsers.json();
+            const contenedor = document.getElementById('listaPersonalCarga');
+            contenedor.innerHTML = '';
+
+            for (let u of usuarios) {
+                const resRep = await fetch(`/api/reporte/${u.id}`);
+                const rep = await resRep.json();
+                const pendientes = rep.pendientes || 0;
+                const porcentaje = Math.min(pendientes * 20, 100);
+
+                contenedor.innerHTML += `
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-100/80 mobile-shadow space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800">${u.nombre_completo}</h3>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Turno: ${u.turno}</p>
+                            </div>
+                            <span class="px-2 py-0.5 text-[9px] font-bold rounded-full ${pendientes > 3 ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'}">
+                                ${pendientes > 3 ? 'Saturado' : 'Disponible'}
+                            </span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="h-full transition-all duration-500 ${pendientes > 3 ? 'bg-red-500' : 'bg-emerald-500'}" style="width: ${porcentaje || 5}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('adminTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                usuario_id: document.getElementById('selectUsuario').value,
+                titulo: document.getElementById('adminTitulo').value,
+                descripcion: document.getElementById('adminDescripcion').value,
+                fecha: document.getElementById('adminFecha').value,
+                hora: document.getElementById('adminHora').value,
+                prioridad: 'media'
+            };
+            await fetch('/api/tareas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            alert('¡Asignación inyectada al Workbench con éxito!');
+            document.getElementById('adminTitulo').value = '';
+            document.getElementById('adminDescripcion').value = '';
+            document.getElementById('detailsAsignacion').open = false;
+            cargarMétricasGenerales();
+            cargarMóduloBalanceo();
+        });
+
+        function cerrarSesion() { localStorage.clear(); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

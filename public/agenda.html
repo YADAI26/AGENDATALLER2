@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NurseCare - Agenda</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body::-webkit-scrollbar { display: none; }
+        .mobile-shadow { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03); }
+    </style>
+</head>
+<body class="bg-[#F4F7FE] min-h-screen font-sans text-slate-800 antialiased flex justify-center">
+
+    <div class="w-full max-w-md bg-[#F8FAFC] min-h-screen relative pb-28 flex flex-col shadow-2xl">
+        
+        <div class="bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] text-white pt-6 pb-9 px-5 rounded-b-[32px] shadow-md shrink-0">
+            <div class="flex justify-between items-center mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-white/10 rounded-full border border-white/20 flex items-center justify-center text-xl shadow-inner">
+                        👩‍⚕️
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-bold tracking-tight" id="txtNombre">Hola, Enfermera Yadai</h1>
+                        <p class="text-[11px] text-blue-100/90 font-light mt-0.5">Agenda Digital de Enfermería</p>
+                    </div>
+                </div>
+                <button onclick="cerrarSesion()" class="bg-white/10 hover:bg-white/20 active:scale-95 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all cursor-pointer">
+                    Salir
+                </button>
+            </div>
+
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 text-xs">🔎</span>
+                <input type="text" placeholder="Buscar paciente o actividad..." class="w-full pl-9 pr-4 py-2.5 bg-white rounded-full text-slate-700 text-xs focus:outline-none shadow-inner" readonly>
+            </div>
+        </div>
+
+        <main class="px-4 -mt-4 space-y-5 flex-1 overflow-y-auto">
+            
+            <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Resumen del Turno</p>
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div class="bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] p-4 rounded-2xl text-white mobile-shadow">
+                        <p class="text-[10px] font-bold opacity-80 uppercase tracking-wide">Asignadas</p>
+                        <p class="text-3xl font-black mt-0.5 tracking-tight" id="repTotal">0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] p-4 rounded-2xl text-white mobile-shadow">
+                        <p class="text-[10px] font-bold opacity-80 uppercase tracking-wide">Pendientes</p>
+                        <p class="text-3xl font-black mt-0.5 tracking-tight" id="repPendientes">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-100/80 mobile-shadow overflow-hidden">
+                <details class="group">
+                    <summary class="list-none flex justify-between items-center p-4 font-bold text-[11px] text-blue-600 uppercase tracking-wider cursor-pointer bg-slate-50/50 active:bg-slate-100/50">
+                        <span>➕ Programar Actividad Rápida</span>
+                        <span class="transition-transform duration-200 group-open:rotate-180 text-slate-400 text-xs">▼</span>
+                    </summary>
+                    <form id="taskForm" class="p-4 border-t border-slate-100/60 space-y-3.5">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Paciente</label>
+                            <input type="text" id="titulo" placeholder="Nombre del Paciente" required class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Actividad / Indicación</label>
+                            <textarea id="descripcion" placeholder="Ej. Control de signos vitales o soluciones..." class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500 focus:bg-white transition-all h-14 resize-none"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="date" id="fecha" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none">
+                            <input type="time" id="hora" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none">
+                        </div>
+                        <div class="hidden">
+                            <input type="text" id="prioridad" value="media">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer">
+                            Guardar Actividad
+                        </button>
+                    </form>
+                </details>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="flex justify-between items-center px-1">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Actividades del Día</p>
+                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold border border-emerald-100" id="repCompletadas">Listas: 0</span>
+                </div>
+                <div id="listaTareas" class="space-y-2.5">
+                    </div>
+            </div>
+
+            <div id="panelAjustes" class="hidden bg-white p-4 rounded-2xl border border-slate-100 mobile-shadow space-y-3">
+                <h3 class="text-xs font-black text-slate-700 uppercase tracking-wide flex items-center gap-1.5">⚙️ Preferencias</h3>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Configuración operativa del terminal móvil. Sincronización activa con tu base de datos local en MySQL Workbench.</p>
+                <div class="p-2.5 bg-blue-50 border border-blue-100 text-blue-700 font-mono text-[10px] rounded-xl">Instancia activa: agenda_db</div>
+            </div>
+        </main>
+
+        <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 shadow-[0_-8px_30px_rgba(0,0,0,0.04)] py-3 z-50 shrink-0">
+            <div class="grid grid-cols-4 text-center items-center">
+                <a href="agenda.html" class="text-blue-600 flex flex-col items-center gap-0.5 no-underline">
+                    <span class="text-xl">🏠</span>
+                    <span class="text-[10px] font-black tracking-tight">Inicio</span>
+                </a>
+                <a href="admin.html" class="text-slate-400 hover:text-blue-600 flex flex-col items-center gap-0.5 no-underline">
+                    <span class="text-xl">📅</span>
+                    <span class="text-[10px] font-bold tracking-tight">Admin</span>
+                </a>
+                <a href="pacientes.html" class="text-slate-400 hover:text-blue-600 flex flex-col items-center gap-0.5 no-underline">
+                    <span class="text-xl">👤</span>
+                    <span class="text-[10px] font-bold tracking-tight">Pacientes</span>
+                </a>
+                <button onclick="document.getElementById('panelAjustes').classList.toggle('hidden'); window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});" class="text-slate-400 hover:text-blue-600 flex flex-col items-center gap-0.5 cursor-pointer focus:outline-none">
+                    <span class="text-xl">⚙️</span>
+                    <span class="text-[10px] font-bold tracking-tight">Ajustes</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        const usuarioId = localStorage.getItem('usuario_id');
+        if (!usuarioId) { window.location.href = 'index.html'; }
+        document.getElementById('txtNombre').innerText = 'Hola, ' + (localStorage.getItem('nombre_enfermera') || 'Enfermera Yadai');
+
+        window.addEventListener('DOMContentLoaded', () => {
+            cargarReporte();
+            cargarTareas();
+            document.getElementById('fecha').value = new Date().toISOString().substring(0, 10);
+        });
+
+        async function cargarReporte() {
+            const res = await fetch(`/api/reporte/${usuarioId}`);
+            const data = await res.json();
+            document.getElementById('repTotal').innerText = data.total || 0;
+            document.getElementById('repPendientes').innerText = data.pendientes || 0;
+            document.getElementById('repCompletadas').innerText = 'Listas: ' + (data.completadas || 0);
+        }
+
+        async function cargarTareas() {
+            const res = await fetch(`/api/tareas/${usuarioId}`);
+            const tareas = await res.json();
+            const contenedor = document.getElementById('listaTareas');
+            contenedor.innerHTML = '';
+
+            if (tareas.length === 0) {
+                contenedor.innerHTML = `<div class="bg-white p-5 rounded-2xl border border-slate-100 text-center text-xs text-slate-400 font-medium">No hay actividades asignadas hoy.</div>`;
+                return;
+            }
+
+            tareas.forEach(t => {
+                const esCompleta = t.estado === 'completada';
+                let icono = '🩺';
+                if (t.titulo.toLowerCase().includes('medic') || t.descripcion.toLowerCase().includes('medic')) icono = '💉';
+                if (t.titulo.toLowerCase().includes('signo') || t.descripcion.toLowerCase().includes('signo')) icono = '❤️';
+                
+                contenedor.innerHTML += `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-100/60 flex items-center justify-between gap-3 mobile-shadow ${esCompleta ? 'opacity-40 bg-slate-50/60' : ''}">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-xs font-bold text-slate-800 truncate ${esCompleta ? 'line-through text-slate-400' : ''}">${t.titulo}</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${t.descripcion || ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${t.hora ? `<span class="px-2 py-0.5 bg-blue-50 text-blue-600 font-bold rounded-md text-[9px]">${t.hora.substring(0,5)}</span>` : ''}
+                            <button onclick="cambiarEstado(${t.id}, '${t.estado}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold bg-emerald-100 text-emerald-800 active:scale-90 transition-all cursor-pointer">✓</button>
+                            <button onclick="eliminarTarea(${t.id})" class="w-8 h-8 bg-red-50 text-red-500 rounded-xl flex items-center justify-center text-xs font-bold active:scale-90 transition-all cursor-pointer">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        document.getElementById('taskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                usuario_id: usuarioId,
+                titulo: document.getElementById('titulo').value,
+                descripcion: document.getElementById('descripcion').value,
+                fecha: document.getElementById('fecha').value,
+                hora: document.getElementById('hora').value,
+                prioridad: document.getElementById('prioridad').value
+            };
+            await fetch('/api/tareas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            document.getElementById('titulo').value = '';
+            document.getElementById('descripcion').value = '';
+            document.querySelector('details').open = false;
+            cargarReporte();
+            cargarTareas();
+        });
+
+        async function cambiarEstado(id, estadoActual) {
+            const nuevoEstado = estadoActual === 'pendiente' ? 'completada' : 'pendiente';
+            await fetch(`/api/tareas/${id}/estado`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado: nuevoEstado })
+            });
+            cargarReporte();
+            cargarTareas();
+        }
+
+        async function eliminarTarea(id) {
+            if (confirm('¿Eliminar actividad?')) {
+                await fetch(`/api/tareas/${id}`, { method: 'DELETE' });
+                cargarReporte();
+                cargarTareas();
+            }
+        }
+
+        function cerrarSesion() { localStorage.clear(); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>
